@@ -2,12 +2,32 @@ import { BOSS_STATS } from '../combat/FrameData';
 import type { LoadedAssets } from '../engine/Types';
 import type { AshenBringer } from '../entities/AshenBringer';
 import type { Knight } from '../entities/Knight';
+import { drawKnightWeaponSmear, getKnightFrame } from './KnightSmear';
 
 export class SpriteRenderer {
   private readonly assets: LoadedAssets;
+  private readonly knightRim: HTMLCanvasElement;
+  private readonly bossRimP1: HTMLCanvasElement;
+  private readonly bossRimP2: HTMLCanvasElement;
 
   constructor(assets: LoadedAssets) {
     this.assets = assets;
+    this.knightRim = this.createRimCanvas('rgba(155, 180, 220, 0.34)', 'rgba(120, 145, 185, 0)');
+    this.bossRimP1 = this.createRimCanvas('rgba(234, 170, 0, 0.32)', 'rgba(180, 110, 0, 0)');
+    this.bossRimP2 = this.createRimCanvas('rgba(255, 59, 46, 0.38)', 'rgba(168, 85, 247, 0)');
+  }
+
+  private createRimCanvas(innerColor: string, outerColor: string): HTMLCanvasElement {
+    const c = document.createElement('canvas');
+    c.width = 96;
+    c.height = 96;
+    const ctx = c.getContext('2d')!;
+    const g = ctx.createRadialGradient(48, 48, 6, 48, 48, 46);
+    g.addColorStop(0, innerColor);
+    g.addColorStop(1, outerColor);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 96, 96);
+    return c;
   }
 
   drawKnight(ctx: CanvasRenderingContext2D, knight: Knight): void {
@@ -17,24 +37,27 @@ export class SpriteRenderer {
     const sheet = isFlash ? this.assets.knightFlashSheets[animName] : this.assets.knightSheets[animName];
     if (!sheet) return;
 
-    const fps = animName === 'roll' ? 24 : animName === 'attack1' || animName === 'attack2' ? 18 : 10;
-    const rawFrame = Math.floor(knight.animTime * fps);
-    const frame = (animName === 'death' || animName === 'attack1' || animName === 'attack2' || animName === 'roll')
-      ? Math.min(meta.frameCount - 1, rawFrame)
-      : rawFrame % meta.frameCount;
+    const frame = getKnightFrame(knight, animName, meta);
 
     const scale = 1.65;
     const flip = (this.assets.manifest.knight.defaultFacing === 'right' ? 1 : -1) * knight.facing;
 
     ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(this.knightRim, Math.round(knight.x - 28), Math.round(knight.y - 54), 56, 62);
+    ctx.restore();
+
+    ctx.save();
     ctx.translate(Math.round(knight.x), Math.round(knight.y));
-    ctx.scale(flip * scale, scale);
+    ctx.rotate(knight.leanRad);
+    ctx.scale(flip * scale * knight.squashX, scale * knight.squashY);
     ctx.drawImage(
       sheet,
       frame * meta.frameWidth, 0, meta.frameWidth, meta.frameHeight,
       -meta.anchorX, -meta.anchorY, meta.frameWidth, meta.frameHeight
     );
     ctx.restore();
+    drawKnightWeaponSmear(ctx, knight);
   }
 
   drawKnightAfterimage(
@@ -70,22 +93,35 @@ export class SpriteRenderer {
     const animMeta = bossMeta.animations[animName] ?? bossMeta.animations.idle;
     const sheet = boss.flashTimer > 0 ? this.assets.bossFlashSheet : this.assets.bossSheet;
 
-    const fps = animName === 'attack' ? 14 : animName === 'cast' ? 12 : 9;
-    const rawFrame = Math.floor(boss.animTime * fps);
-    const frameOffset = (animName === 'death' || animName === 'attack' || animName === 'hurt')
-      ? Math.min(animMeta.frameCount - 1, rawFrame)
-      : rawFrame % animMeta.frameCount;
+    let frameOffset: number;
+    if (animName === 'attack' && boss.attackFrame >= 0) {
+      frameOffset = boss.attackFrame;
+    } else {
+      const fps = animName === 'cast' ? 12 : animName === 'walk' ? 10 : 9;
+      const rawFrame = Math.floor(boss.animTime * fps);
+      frameOffset = (animName === 'death' || animName === 'hurt')
+        ? Math.min(animMeta.frameCount - 1, rawFrame)
+        : rawFrame % animMeta.frameCount;
+    }
 
     const idx = animMeta.startIndex + frameOffset;
     const col = idx % bossMeta.cols;
     const row = Math.floor(idx / bossMeta.cols);
 
+    // True feet pivot (106, 92) across all Boss body animations so horizontal flips never jump
+    const feetX = 106;
+    const feetY = 92;
     const scale = BOSS_STATS.scale;
     const defaultDir = bossMeta.defaultFacing === 'right' ? 1 : -1;
     const flip = defaultDir * boss.facing;
 
     ctx.save();
-    ctx.translate(Math.round(boss.x), Math.round(boss.y));
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(boss.phase === 2 ? this.bossRimP2 : this.bossRimP1, Math.round(boss.x - 56), Math.round(boss.y - 118), 112, 126);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(Math.round(boss.x + boss.tremorX), Math.round(boss.y));
     if (boss.state === 'blink' && !boss.attack.active) {
       ctx.globalAlpha = 0.55;
     }
@@ -93,7 +129,7 @@ export class SpriteRenderer {
     ctx.drawImage(
       sheet,
       col * bossMeta.frameWidth, row * bossMeta.frameHeight, bossMeta.frameWidth, bossMeta.frameHeight,
-      -animMeta.anchorX, -animMeta.anchorY, bossMeta.frameWidth, bossMeta.frameHeight
+      -feetX, -feetY, bossMeta.frameWidth, bossMeta.frameHeight
     );
     ctx.restore();
   }
@@ -124,7 +160,7 @@ export class SpriteRenderer {
     ctx.drawImage(
       this.assets.bossSheet,
       col * bossMeta.frameWidth, row * bossMeta.frameHeight, bossMeta.frameWidth, bossMeta.frameHeight,
-      -animMeta.anchorX, -animMeta.anchorY, bossMeta.frameWidth, bossMeta.frameHeight
+      -106, -92, bossMeta.frameWidth, bossMeta.frameHeight
     );
     ctx.restore();
   }

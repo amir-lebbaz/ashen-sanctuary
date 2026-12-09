@@ -52,7 +52,7 @@ export class GameLoop {
   private dpr = 1;
 
   private readonly stats: DuelStats = { elapsedSec: 0, parries: 0, flasksUsed: 0, ripostes: 0 };
-  private readonly combatEvents: CombatEvents = { hitStop: 0, shakeMag: 0, shakeX: 0, shakeY: 0, punch: 0, vibrate: null };
+  private readonly combatEvents: CombatEvents = { hitStop: 0, shakeMag: 0, shakeX: 0, shakeY: 0, punch: 0, vibrate: null, duckAudio: false };
 
   constructor(canvas: HTMLCanvasElement, uiLayer: HTMLElement, assets: LoadedAssets) {
     this.canvas = canvas;
@@ -211,15 +211,17 @@ export class GameLoop {
       this.spellVfx.dangerSector.active = false;
     }
 
-    this.combatEvents.shakeMag = 0; this.combatEvents.punch = 0; this.combatEvents.vibrate = null;
+    this.combatEvents.shakeMag = 0; this.combatEvents.punch = 0; this.combatEvents.vibrate = null; this.combatEvents.duckAudio = false;
     this.combat.resolve(dt, this.knight, this.boss, this.pools, this.spellVfx, this.scars, this.sound, this.stats, this.combatEvents);
+    if (this.combatEvents.duckAudio) this.music.duck();
     if (this.combatEvents.shakeMag > 0) this.camera.addShake(this.combatEvents.shakeMag, this.combatEvents.shakeX, this.combatEvents.shakeY);
     if (this.combatEvents.punch > 0) this.camera.addPunch(this.combatEvents.punch);
     if (this.combatEvents.vibrate !== null) {
       try { navigator.vibrate?.(this.combatEvents.vibrate); } catch { /* ignore */ }
     }
 
-    this.camera.update(rawDt, this.knight.x, this.knight.y, this.boss.x, this.boss.y);
+    const wideView = this.boss.state === 'cleave3' || this.boss.state === 'cast' || this.boss.state === 'phase2Roar';
+    this.camera.update(rawDt, this.knight.x, this.knight.y, this.boss.x, this.boss.y, wideView);
     this.hud.update(this.knight, this.boss);
 
     if (isDying) {

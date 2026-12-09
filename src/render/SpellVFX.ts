@@ -133,24 +133,15 @@ export class SpellVFX {
   drawDangerSector(ctx: CanvasRenderingContext2D): void {
     const d = this.dangerSector;
     if (!d.active) return;
+    // Subtle crimson-ember floor edge glint only (no loud yellow ground geometry)
     ctx.save();
     ctx.translate(d.x, d.y);
     ctx.scale(1, 0.72);
-    ctx.fillStyle = `rgba(214, 69, 69, ${0.12 + d.progress * 0.22})`;
-    ctx.strokeStyle = d.progress > 0.5 ? '#ffd166' : 'rgba(255, 148, 46, 0.75)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = `rgba(255, 42, 75, ${0.10 + d.progress * 0.12})`;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(0, 0);
     ctx.arc(0, 0, d.radius, d.angle - d.halfAngle, d.angle + d.halfAngle);
-    ctx.closePath();
-    ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 209, 102, 0.24)';
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, d.radius * d.progress, d.angle - d.halfAngle, d.angle + d.halfAngle);
-    ctx.closePath();
-    ctx.fill();
     ctx.restore();
   }
 

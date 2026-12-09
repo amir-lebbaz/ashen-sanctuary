@@ -4,6 +4,28 @@ import type { WorldPools } from '../engine/ObjectPool';
 import type { AshenBringer } from './AshenBringer';
 import { faceTarget } from './EntityUtils';
 
+function syncAttackPose(boss: AshenBringer, t: number, startup: number, active: number, recovery: number, px: number, py: number): void {
+  if (t < startup) {
+    const p = t / startup;
+    if (p < 0.35) {
+      boss.attackFrame = Math.min(3, Math.floor((p / 0.35) * 4));
+      boss.tremorX = 0;
+      faceTarget(boss, px, py);
+    } else {
+      boss.attackFrame = 4; // Peak raised-cleaver anticipation hold
+      boss.tremorX = Math.sin(t * 68) * 1.5;
+    }
+  } else if (t < startup + active) {
+    const p = (t - startup) / active;
+    boss.attackFrame = 5 + Math.min(2, Math.floor(p * 3));
+    boss.tremorX = 0;
+  } else {
+    const p = Math.min(0.999, (t - startup - active) / Math.max(0.01, recovery));
+    boss.attackFrame = 8 + Math.min(1, Math.floor(p * 2));
+    boss.tremorX = 0;
+  }
+}
+
 export function stepBossCleave(
   boss: AshenBringer,
   tempo: number,
@@ -23,6 +45,8 @@ export function stepBossCleave(
   const recovery = cfg.recovery / tempo;
   const isCleave3 = boss.state === 'cleave3';
 
+  syncAttackPose(boss, boss.stateTimer, startup, active, recovery, px, py);
+
   if (isCleave3) {
     const glintStart = Math.max(0.05, startup - BOSS_ATTACKS.cleave3Delayed.glintLead);
     boss.glintActive = boss.stateTimer >= glintStart && boss.stateTimer < startup + active;
@@ -34,12 +58,12 @@ export function stepBossCleave(
   }
 
   if (boss.stateTimer < startup) {
-    boss.vx = boss.aimX * 22;
-    boss.vy = boss.aimY * 16;
+    boss.vx = boss.aimX * 18;
+    boss.vy = boss.aimY * 14;
     boss.attack.active = false;
   } else if (boss.stateTimer < startup + active) {
-    boss.vx = boss.aimX * 70;
-    boss.vy = boss.aimY * 50;
+    boss.vx = boss.aimX * 72;
+    boss.vy = boss.aimY * 52;
     if (!boss.attackSpawned) {
       boss.attackSpawned = true;
       const dmg = Math.round(cfg.damage * (boss.phase === 2 ? 1.15 : 1));
@@ -51,7 +75,7 @@ export function stepBossCleave(
         Math.atan2(boss.aimY, boss.aimX),
         2.3,
         cfg.reach * 0.85,
-        isCleave3 ? '#ff3b2e' : '#c94a4a',
+        isCleave3 ? '#ff2a4b' : '#c94a4a',
         boss.facing
       );
       if (isCleave3) {
@@ -85,12 +109,14 @@ export function stepBossCleave(
   }
 }
 
-export function stepBossLunge(boss: AshenBringer, tempo: number, sound: SoundEngine): void {
+export function stepBossLunge(boss: AshenBringer, tempo: number, px: number, py: number, sound: SoundEngine): void {
   const cfg = BOSS_ATTACKS.abyssalLunge;
   const startup = cfg.startup / tempo;
   const active = cfg.active / tempo;
   const recovery = cfg.recovery / tempo;
   const glintStart = Math.max(0.05, startup - cfg.glintLead);
+
+  syncAttackPose(boss, boss.stateTimer, startup, active, recovery, px, py);
 
   boss.glintActive = boss.stateTimer >= glintStart && boss.stateTimer < startup + active;
   if (boss.glintActive && !boss.glintPlayed) {
@@ -174,6 +200,7 @@ export function stepBossBlink(boss: AshenBringer, px: number, py: number, pools:
   }
 
   const t = boss.stateTimer - cfg.tetherTime;
+  syncAttackPose(boss, t, cfg.startup, cfg.active, cfg.recovery, px, py);
   boss.glintActive = t < cfg.startup + cfg.active;
   if (t >= cfg.startup && t < cfg.startup + cfg.active) {
     if (!boss.attackSpawned) {

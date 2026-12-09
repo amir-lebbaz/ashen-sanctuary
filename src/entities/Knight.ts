@@ -6,16 +6,8 @@ import type { AttackSector, FacingDir } from '../engine/Types';
 import { clampToArena, faceTarget, setAttackSector } from './EntityUtils';
 
 export type KnightState =
-  | 'idle'
-  | 'run'
-  | 'slash1'
-  | 'slash2'
-  | 'roll'
-  | 'parry'
-  | 'riposte'
-  | 'flask'
-  | 'hit'
-  | 'death';
+  | 'idle' | 'run' | 'slash1' | 'slash2' | 'roll'
+  | 'parry' | 'riposte' | 'flask' | 'hit' | 'death';
 
 export class Knight {
   x = -120;
@@ -47,6 +39,9 @@ export class Knight {
   private flaskHealed = false;
   private hitCounter = 1;
   private attackSpawned = false;
+  squashX = 1;
+  squashY = 1;
+  leanRad = 0;
 
   readonly attack: AttackSector = {
     active: false, originX: 0, originY: 0, dirX: 1, dirY: 0,
@@ -61,6 +56,7 @@ export class Knight {
     this.staminaDelay = 0; this.flasks = KNIGHT_STATS.maxFlasks;
     this.state = 'idle'; this.stateTimer = 0; this.animTime = 0;
     this.flashTimer = 0; this.iFrameTimer = 0;
+    this.squashX = 1; this.squashY = 1; this.leanRad = 0;
     this.parryActive = false; this.parrySucceeded = false; this.attack.active = false;
   }
 
@@ -69,6 +65,11 @@ export class Knight {
     this.stateTimer += dt;
     if (this.flashTimer > 0) this.flashTimer -= dt;
     if (this.iFrameTimer > 0) this.iFrameTimer -= dt;
+    const spring = Math.min(1, dt * 16);
+    this.squashX += (1 - this.squashX) * spring;
+    this.squashY += (1 - this.squashY) * spring;
+    const targetLean = this.state === 'run' ? (this.vx / KNIGHT_STATS.moveSpeed) * 0.087 : 0;
+    this.leanRad += (targetLean - this.leanRad) * Math.min(1, dt * 14);
 
     if (this.drainHoldTimer > 0) this.drainHoldTimer -= dt;
     else if (this.drainHp > this.hp) this.drainHp = Math.max(this.hp, this.drainHp - 42 * dt);
@@ -81,10 +82,10 @@ export class Knight {
     if (this.state === 'death') { this.attack.active = false; return; }
 
     if (this.state === 'idle' || this.state === 'run') {
-      this.handleLocomotion(input);
-      this.tryConsumeAction(input, sound, bossX, bossY, bossStaggered);
+      this.handleLocomotion(input, pools);
+      this.tryConsumeAction(input, pools, sound, bossX, bossY, bossStaggered);
     } else if (this.state === 'slash1' || this.state === 'slash2' || this.state === 'riposte') {
-      this.updateSlash(input, sound, bossX, bossY, bossStaggered);
+      this.updateSlash(input, pools, sound, bossX, bossY, bossStaggered);
     } else if (this.state === 'roll') {
       this.updateRoll(dt, pools, bossX, bossY);
     } else if (this.state === 'parry') {
@@ -117,6 +118,7 @@ export class Knight {
     }
 
     this.enterState('hit');
+    this.squashX = 0.90; this.squashY = 1.10;
     this.iFrameTimer = 0.25;
     this.vx = knockX * 140;
     this.vy = knockY * 140;
@@ -140,24 +142,29 @@ export class Knight {
     return this.state;
   }
 
-  private handleLocomotion(input: InputManager): void {
+  private handleLocomotion(input: InputManager, pools: WorldPools): void {
     const mx = input.moveX;
     const my = input.moveY;
     if (Math.abs(mx) > 0.05 || Math.abs(my) > 0.05) {
+      const prevFacing = this.facing;
       this.state = 'run';
       this.vx = mx * KNIGHT_STATS.moveSpeed;
       this.vy = my * KNIGHT_STATS.moveSpeed * 0.82;
       const len = Math.hypot(mx, my);
       this.aimX = mx / len;
       this.aimY = my / len;
-      if (Math.abs(mx) > 0.1) this.facing = mx >= 0 ? 1 : -1;
+      if (Math.abs(mx) > 0.1) {
+        this.facing = mx >= 0 ? 1 : -1;
+        if (this.facing !== prevFacing) pools.spawnParticle(this.x, this.y, 1, -this.facing * 24, 0, 14, 0.28, 2.5, '#6a645c');
+      }
     } else {
       this.state = 'idle';
-      this.vx = 0; this.vy = 0;
+      this.vx *= 0.72; this.vy *= 0.72;
+      if (Math.hypot(this.vx, this.vy) < 4) { this.vx = 0; this.vy = 0; }
     }
   }
 
-  private tryConsumeAction(input: InputManager, sound: SoundEngine, bossX: number, bossY: number, bossStaggered: boolean): void {
+  private tryConsumeAction(input: InputManager, pools: WorldPools, sound: SoundEngine, bossX: number, bossY: number, bossStaggered: boolean): void {
     const act = input.peekBuffered();
     if (!act) return;
 
@@ -165,27 +172,26 @@ export class Knight {
       input.consumeBuffered();
       this.spendStamina(KNIGHT_FRAMES.roll.stamina);
       this.enterState('roll');
+      this.squashX = 1.12; this.squashY = 0.88;
       this.iFrameTimer = KNIGHT_FRAMES.roll.iFrames;
       const moving = Math.abs(input.moveX) > 0.05 || Math.abs(input.moveY) > 0.05;
       const rx = moving ? this.aimX : this.facing;
       const ry = moving ? this.aimY : 0;
       const len = Math.hypot(rx, ry) || 1;
-      this.rollDirX = rx / len;
-      this.rollDirY = ry / len;
+      this.rollDirX = rx / len; this.rollDirY = ry / len;
       this.facing = this.rollDirX >= 0 ? 1 : -1;
       this.afterimageAccum = 0;
+      pools.spawnParticle(this.x, this.y, 1, -this.rollDirX * 30, -this.rollDirY * 18, 16, 0.32, 3, '#7b7369');
       sound.playRoll();
     } else if (act === 'parry' && this.stamina >= KNIGHT_FRAMES.parry.stamina) {
       input.consumeBuffered();
       this.spendStamina(KNIGHT_FRAMES.parry.stamina);
       faceTarget(this, bossX, bossY);
       this.enterState('parry');
-      this.parrySucceeded = false;
-      this.vx = 0; this.vy = 0;
+      this.parrySucceeded = false; this.vx = 0; this.vy = 0;
     } else if (act === 'flask' && this.flasks > 0 && this.hp < KNIGHT_STATS.maxHp) {
       input.consumeBuffered();
-      this.flasks -= 1;
-      this.flaskHealed = false;
+      this.flasks -= 1; this.flaskHealed = false;
       this.enterState('flask');
       sound.playFlask();
     } else if (act === 'slash') {
@@ -194,51 +200,45 @@ export class Knight {
         input.consumeBuffered();
         faceTarget(this, bossX, bossY);
         this.enterState('riposte');
+        this.squashX = 1.12; this.squashY = 0.88;
         sound.playSlash(2);
       } else if (this.stamina >= KNIGHT_FRAMES.slash1.stamina) {
         input.consumeBuffered();
         this.spendStamina(KNIGHT_FRAMES.slash1.stamina);
         faceTarget(this, bossX, bossY);
         this.enterState('slash1');
+        this.squashX = 1.10; this.squashY = 0.90;
         sound.playSlash(1);
       }
     }
   }
 
-  private updateSlash(input: InputManager, sound: SoundEngine, bossX: number, bossY: number, bossStaggered: boolean): void {
+  private updateSlash(input: InputManager, pools: WorldPools, sound: SoundEngine, bossX: number, bossY: number, bossStaggered: boolean): void {
     const isRiposte = this.state === 'riposte';
     const isS2 = this.state === 'slash2';
     const f = isRiposte ? KNIGHT_FRAMES.riposte : isS2 ? KNIGHT_FRAMES.slash2 : KNIGHT_FRAMES.slash1;
-
     if (this.stateTimer < f.startup) {
       const step = isRiposte ? 190 : isS2 ? KNIGHT_FRAMES.slash2.stepSpeed : KNIGHT_FRAMES.slash1.stepSpeed;
-      this.vx = this.aimX * step;
-      this.vy = this.aimY * step * 0.7;
+      this.vx = this.aimX * step; this.vy = this.aimY * step * 0.7;
       this.attack.active = false;
     } else if (this.stateTimer < f.startup + f.active) {
       this.vx *= 0.72; this.vy *= 0.72;
       if (!this.attackSpawned) {
-        this.attackSpawned = true;
-        this.hitCounter += 1;
+        this.attackSpawned = true; this.hitCounter += 1;
         const rad = isRiposte ? 66 : isS2 ? KNIGHT_FRAMES.slash2.reach : KNIGHT_FRAMES.slash1.reach;
         const cos = isRiposte ? 0.1 : isS2 ? KNIGHT_FRAMES.slash2.cosHalfAngle : KNIGHT_FRAMES.slash1.cosHalfAngle;
         const poise = isRiposte ? 0 : isS2 ? KNIGHT_FRAMES.slash2.poiseDamage : KNIGHT_FRAMES.slash1.poiseDamage;
         setAttackSector(this.attack, this.x, this.y, this.aimX, this.aimY, rad, cos, f.damage, poise, false, this.hitCounter);
       }
     } else {
-      this.attack.active = false;
-      this.vx = 0; this.vy = 0;
+      this.attack.active = false; this.vx = 0; this.vy = 0;
       if (this.state === 'slash1' && input.peekBuffered() === 'slash' && this.stamina >= KNIGHT_FRAMES.slash2.stamina) {
-        input.consumeBuffered();
-        this.spendStamina(KNIGHT_FRAMES.slash2.stamina);
-        faceTarget(this, bossX, bossY);
-        this.enterState('slash2');
-        sound.playSlash(2);
-        return;
+        input.consumeBuffered(); this.spendStamina(KNIGHT_FRAMES.slash2.stamina);
+        faceTarget(this, bossX, bossY); this.enterState('slash2'); sound.playSlash(2); return;
       }
       if (this.stateTimer >= f.startup + f.active + f.recovery) {
         this.enterState('idle');
-        this.tryConsumeAction(input, sound, bossX, bossY, bossStaggered);
+        this.tryConsumeAction(input, pools, sound, bossX, bossY, bossStaggered);
       }
     }
   }

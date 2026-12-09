@@ -54,18 +54,26 @@ export function bakeSanctuaryArena(assets: LoadedAssets): HTMLCanvasElement {
     }
   }
 
-  // Darken floor to moody obsidian-slate tone
-  ctx.fillStyle = 'rgba(10, 10, 16, 0.56)';
+  // Darken & desaturate floor (~18% darker, softer seam contrast)
+  ctx.fillStyle = 'rgba(8, 8, 13, 0.70)';
+  ctx.fillRect(0, 0, ARENA_BAKE_W, ARENA_BAKE_H);
+
+  // Subtle radial darkness falloff toward outer rim (pre-baked once at startup)
+  const rimGrad = ctx.createRadialGradient(cx, cy, 70, cx, cy, ARENA_RADIUS_X + 26);
+  rimGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  rimGrad.addColorStop(0.65, 'rgba(6, 5, 10, 0.25)');
+  rimGrad.addColorStop(1, 'rgba(4, 3, 7, 0.72)');
+  ctx.fillStyle = rimGrad;
   ctx.fillRect(0, 0, ARENA_BAKE_W, ARENA_BAKE_H);
 
   // Subtle carved ritual ring in center of sanctuary
-  ctx.strokeStyle = 'rgba(195, 160, 90, 0.14)';
+  ctx.strokeStyle = 'rgba(195, 160, 90, 0.10)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.ellipse(cx, cy, 130, 88, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(195, 160, 90, 0.08)';
+  ctx.strokeStyle = 'rgba(195, 160, 90, 0.06)';
   ctx.beginPath();
   ctx.ellipse(cx, cy, 195, 132, 0, 0, Math.PI * 2);
   ctx.stroke();

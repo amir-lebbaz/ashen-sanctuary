@@ -15,6 +15,7 @@ export interface CombatEvents {
   shakeY: number;
   punch: number;
   vibrate: number | number[] | null;
+  duckAudio: boolean;
 }
 
 export class CombatSystem {
@@ -87,6 +88,7 @@ export class CombatSystem {
         events.punch = isRiposte ? 0.08 : 0.02;
         events.vibrate = isRiposte ? [18, 30, 28] : 12;
         if (isRiposte) {
+          events.duckAudio = true;
           sound.playStoneSlam();
           spellVfx.triggerScreenFlash('#ffd166', 0.28);
           spellVfx.spawnBurst('goldImpact', boss.x, boss.y - 22, 2.8, 0.45);
@@ -126,6 +128,7 @@ export class CombatSystem {
           events.shakeY = -boss.attack.dirY;
           events.punch = 0.045;
           events.vibrate = [18, 30, 28];
+          events.duckAudio = true;
           spellVfx.triggerScreenFlash('#ffd166', 0.28);
           spellVfx.spawnBurst('goldImpact', knight.x + knight.facing * 14, knight.y - 18, 2.2, 0.4);
           pools.spawnRing(knight.x + knight.facing * 14, knight.y - 16, 85, 0.42, '#eaaa00', 3);

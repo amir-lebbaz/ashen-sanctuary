@@ -43,6 +43,9 @@ export class AshenBringer {
   cleave3Slammed = false;
   blinkVanished = false;
   blinkAppeared = false;
+  attackFrame = -1;
+  tremorX = 0;
+  private turnCooldown = 0;
 
   aiCooldown = 0.7;
   glintPlayed = false;
@@ -66,15 +69,23 @@ export class AshenBringer {
     this.drainHoldTimer = 0; this.posture = 0; this.phase = 1;
     this.state = 'idle'; this.stateTimer = 0; this.animTime = 0;
     this.flashTimer = 0; this.glintActive = false; this.dangerProgress = 0; this.phase2JustTriggered = false;
+    this.attackFrame = -1; this.tremorX = 0; this.turnCooldown = 0;
     this.aiCooldown = 0.7;
     this.patternIndex = 0; this.lastPlayerHitId = -1; this.attack.active = false;
   }
 
   update(dt: number, px: number, py: number, pools: WorldPools, sound: SoundEngine): void {
     const tempo = this.phase === 2 ? BOSS_STATS.phase2TempoMult : 1;
-    const speedAnim = this.state === 'walk' || this.state.startsWith('cleave') || this.state === 'lunge';
-    this.animTime += dt * (speedAnim ? tempo : 1);
+    const baseWalk = this.phase === 2 ? BOSS_STATS.walkSpeedP2 : BOSS_STATS.walkSpeedP1;
+    if (this.state === 'walk') {
+      const dispSpeed = Math.hypot(this.vx, this.vy);
+      if (dispSpeed < 8) this.state = 'idle';
+      else this.animTime += dt * (dispSpeed / baseWalk);
+    } else {
+      this.animTime += dt * (this.state.startsWith('cleave') || this.state === 'lunge' ? tempo : 1);
+    }
     this.stateTimer += dt;
+    if (this.turnCooldown > 0) this.turnCooldown -= dt;
     if (this.flashTimer > 0) this.flashTimer -= dt;
 
     if (this.drainHoldTimer > 0) this.drainHoldTimer -= dt;
@@ -117,7 +128,7 @@ export class AshenBringer {
 
     if (this.state === 'idle' || this.state === 'walk') this.updateNeutralAI(dt, px, py, sound);
     else if (this.state === 'cleave1' || this.state === 'cleave2' || this.state === 'cleave3') stepBossCleave(this, tempo, px, py, pools, sound);
-    else if (this.state === 'lunge') stepBossLunge(this, tempo, sound);
+    else if (this.state === 'lunge') stepBossLunge(this, tempo, px, py, sound);
     else if (this.state === 'cast') stepBossCast(this, px, py, pools);
     else if (this.state === 'blink') stepBossBlink(this, px, py, pools, sound);
 
@@ -185,8 +196,20 @@ export class AshenBringer {
     this.state = next;
     this.stateTimer = 0;
     this.animTime = 0;
+    this.attackFrame = -1;
+    this.tremorX = 0;
     this.attackSpawned = false;
     this.sigilSpawned = false;
+  }
+
+  tryTurnFacing(px: number, force = false): void {
+    const dx = px - this.x;
+    if (Math.abs(dx) <= 26 && !force) return;
+    const next: FacingDir = dx >= 0 ? 1 : -1;
+    if (next !== this.facing && (force || this.turnCooldown <= 0)) {
+      this.facing = next;
+      this.turnCooldown = 0.22;
+    }
   }
 
   getAnimName(): string {
@@ -216,7 +239,7 @@ export class AshenBringer {
     const dist = Math.hypot(dx, dy) || 1;
     this.aimX = dx / dist;
     this.aimY = dy / dist;
-    if (Math.abs(dx) > 6) this.facing = dx >= 0 ? 1 : -1;
+    this.tryTurnFacing(px);
 
     this.aiCooldown -= dt;
     const speed = this.phase === 2 ? BOSS_STATS.walkSpeedP2 : BOSS_STATS.walkSpeedP1;

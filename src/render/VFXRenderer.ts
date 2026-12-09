@@ -104,22 +104,22 @@ export class VFXRenderer {
         ctx.restore();
       } else if (h.kind === 'sigil') {
         ctx.save();
-        ctx.strokeStyle = h.detonated ? '#e0aaff' : '#c77dff';
-        ctx.fillStyle = h.detonated ? 'rgba(199, 125, 255, 0.35)' : `rgba(180, 50, 90, ${0.14 + p * 0.25})`;
+        ctx.strokeStyle = '#ff2a4b';
+        ctx.fillStyle = `rgba(255, 42, 75, ${0.12 + p * 0.22})`;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.ellipse(h.x, h.y, h.radius, h.radius * 0.72, 0, 0, Math.PI * 2);
-        ctx.fill();
         ctx.stroke();
 
-        // Inner converging telegraph ring
+        // Inner crimson countdown expanding 0% -> 100% to exact detonation frame
         ctx.beginPath();
-        ctx.ellipse(h.x, h.y, h.radius * (1 - p), h.radius * 0.72 * (1 - p), 0, 0, Math.PI * 2);
+        ctx.ellipse(h.x, h.y, h.radius * p, h.radius * 0.72 * p, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
         ctx.restore();
       } else if (h.kind === 'ashline') {
         ctx.save();
-        ctx.strokeStyle = h.detonated ? '#ff942e' : `rgba(255, 148, 46, ${0.35 + p * 0.55})`;
+        ctx.strokeStyle = h.detonated ? '#ff2a4b' : `rgba(255, 42, 75, ${0.32 + p * 0.55})`;
         ctx.lineWidth = h.detonated ? 12 : 4 + p * 4;
         ctx.beginPath();
         ctx.moveTo(h.x, h.y);
@@ -178,23 +178,24 @@ export class VFXRenderer {
 
   drawBossGlint(ctx: CanvasRenderingContext2D, boss: AshenBringer, time: number): void {
     if (!boss.glintActive) return;
-    const gx = boss.x + boss.facing * 26;
-    const gy = boss.y - 52;
-    const pulse = 10 + Math.sin(time * 35) * 4;
+    // Anchored strictly to Boss's raised blade tip
+    const gx = boss.x + boss.facing * 52 + boss.tremorX;
+    const gy = boss.y - 108;
+    const pulse = 11 + Math.sin(time * 36) * 4;
 
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = '#ffd166';
-    ctx.fillStyle = '#fff3b0';
+    ctx.strokeStyle = '#eaaa00';
+    ctx.fillStyle = '#fff6d6';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(gx - pulse * 1.4, gy);
-    ctx.lineTo(gx + pulse * 1.4, gy);
-    ctx.moveTo(gx, gy - pulse * 1.4);
-    ctx.lineTo(gx, gy + pulse * 1.4);
+    ctx.moveTo(gx - pulse * 1.5, gy);
+    ctx.lineTo(gx + pulse * 1.5, gy);
+    ctx.moveTo(gx, gy - pulse * 1.5);
+    ctx.lineTo(gx, gy + pulse * 1.5);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(gx, gy, 4.5, 0, Math.PI * 2);
+    ctx.arc(gx, gy, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
