@@ -1,0 +1,320 @@
+{
+  "knight": {
+    "defaultFacing": "right",
+    "animations": {
+      "idle": {
+        "sheet": "assets/knight/idle.png",
+        "sheetWidth": 1200,
+        "sheetHeight": 80,
+        "frameWidth": 120,
+        "frameHeight": 80,
+        "frameCount": 10,
+        "anchorX": 54,
+        "anchorY": 80,
+        "firstFrameBox": {
+          "minX": 44,
+          "minY": 42,
+          "maxX": 64,
+          "maxY": 79,
+          "contentWidth": 21,
+          "contentHeight": 38,
+          "anchorX": 54,
+          "anchorY": 80
+        }
+      },
+      "run": {
+        "sheet": "assets/knight/run.png",
+        "sheetWidth": 1200,
+        "sheetHeight": 80,
+        "frameWidth": 120,
+        "frameHeight": 80,
+        "frameCount": 10,
+        "anchorX": 56,
+        "anchorY": 80,
+        "firstFrameBox": {
+          "minX": 43,
+          "minY": 42,
+          "maxX": 70,
+          "maxY": 78,
+          "contentWidth": 28,
+          "contentHeight": 37,
+          "anchorX": 56,
+          "anchorY": 79
+        }
+      },
+      "attack1": {
+        "sheet": "assets/knight/attack1.png",
+        "sheetWidth": 480,
+        "sheetHeight": 80,
+        "frameWidth": 120,
+        "frameHeight": 80,
+        "frameCount": 4,
+        "anchorX": 65,
+        "anchorY": 80,
+        "firstFrameBox": {
+          "minX": 27,
+          "minY": 43,
+          "maxX": 65,
+          "maxY": 79,
+          "contentWidth": 39,
+          "contentHeight": 37,
+          "anchorX": 50,
+          "anchorY": 80
+        }
+      },
+      "attack2": {
+        "sheet": "assets/knight/attack2.png",
+        "sheetWidth": 720,
+        "sheetHeight": 80,
+        "frameWidth": 120,
+        "frameHeight": 80,
+        "frameCount": 6,
+        "anchorX": 55,
+        "anchorY": 80,
+        "firstFrameBox": {
+          "minX": 30,
+          "minY": 43,
+          "maxX": 67,
+          "maxY": 79,
+          "contentWidth": 38,
+          "contentHeight": 37,
+          "anchorX": 53,
+          "anchorY": 80
+        }
+      },
+      "roll": {
+        "sheet": "assets/knight/roll.png",
+        "sheetWidth": 1440,
+        "sheetHeight": 80,
+        "frameWidth": 120,
+        "frameHeight": 80,
+        "frameCount": 12,
+        "anchorX": 63,
+        "anchorY": 80,
+        "firstFrameBox": {
+          "minX": 50,
+          "minY": 41,
+          "maxX": 73,
+          "maxY": 77,
+          "contentWidth": 24,
+          "contentHeight": 37,
+          "anchorX": 61,
+          "anchorY": 78
+        }
+      },
+      "dash": {
+        "sheet": "assets/knight/dash.png",
+        "sheetWidth": 240,
+        "sheetHeight": 80,
+        "frameWidth": 120,
+        "frameHeight": 80,
+        "frameCount": 2,
+        "anchorX": 56,
+        "anchorY": 79,
+        "firstFrameBox": {
+          "minX": 41,
+          "minY": 45,
+          "maxX": 73,
+          "maxY": 78,
+          "contentWidth": 33,
+          "contentHeight": 34,
+          "anchorX": 56,
+          "anchorY": 79
+        }
+      },
+      "hit": {
+        "sheet": "assets/knight/hit.png",
+        "sheetWidth": 120,
+        "sheetHeight": 80,
+        "frameWidth": 120,
+        "frameHeight": 80,
+        "frameCount": 1,
+        "anchorX": 52,
+        "anchorY": 80,
+        "firstFrameBox": {
+          "minX": 36,
+          "minY": 41,
+          "maxX": 65,
+          "maxY": 79,
+          "contentWidth": 30,
+          "contentHeight": 39,
+          "anchorX": 52,
+          "anchorY": 80
+        }
+      },
+      "death": {
+        "sheet": "assets/knight/death.png",
+        "sheetWidth": 1200,
+        "sheetHeight": 80,
+        "frameWidth": 120,
+        "frameHeight": 80,
+        "frameCount": 10,
+        "anchorX": 50,
+        "anchorY": 80,
+        "firstFrameBox": {
+          "minX": 36,
+          "minY": 41,
+          "maxX": 65,
+          "maxY": 79,
+          "contentWidth": 30,
+          "contentHeight": 39,
+          "anchorX": 52,
+          "anchorY": 80
+        }
+      }
+    }
+  },
+  "boss": {
+    "defaultFacing": "left",
+    "sheet": "assets/boss/bringer-of-death.png",
+    "sheetWidth": 1120,
+    "sheetHeight": 744,
+    "cols": 8,
+    "rows": 8,
+    "frameWidth": 140,
+    "frameHeight": 93,
+    "animations": {
+      "idle": {
+        "startIndex": 0,
+        "frameCount": 8,
+        "anchorX": 106,
+        "anchorY": 92,
+        "firstFrameBox": {
+          "minX": 86,
+          "minY": 38,
+          "maxX": 125,
+          "maxY": 91,
+          "contentWidth": 40,
+          "contentHeight": 54,
+          "anchorX": 106,
+          "anchorY": 92
+        }
+      },
+      "walk": {
+        "startIndex": 8,
+        "frameCount": 8,
+        "anchorX": 107,
+        "anchorY": 92,
+        "firstFrameBox": {
+          "minX": 75,
+          "minY": 38,
+          "maxX": 128,
+          "maxY": 91,
+          "contentWidth": 54,
+          "contentHeight": 54,
+          "anchorX": 107,
+          "anchorY": 92
+        }
+      },
+      "attack": {
+        "startIndex": 16,
+        "frameCount": 10,
+        "anchorX": 85,
+        "anchorY": 92,
+        "firstFrameBox": {
+          "minX": 84,
+          "minY": 38,
+          "maxX": 127,
+          "maxY": 91,
+          "contentWidth": 44,
+          "contentHeight": 54,
+          "anchorX": 106,
+          "anchorY": 92
+        }
+      },
+      "hurt": {
+        "startIndex": 26,
+        "frameCount": 3,
+        "anchorX": 106,
+        "anchorY": 92,
+        "firstFrameBox": {
+          "minX": 80,
+          "minY": 42,
+          "maxX": 126,
+          "maxY": 91,
+          "contentWidth": 47,
+          "contentHeight": 50,
+          "anchorX": 104,
+          "anchorY": 92
+        }
+      },
+      "death": {
+        "startIndex": 29,
+        "frameCount": 10,
+        "anchorX": 107,
+        "anchorY": 92,
+        "firstFrameBox": {
+          "minX": 85,
+          "minY": 39,
+          "maxX": 124,
+          "maxY": 91,
+          "contentWidth": 40,
+          "contentHeight": 53,
+          "anchorX": 105,
+          "anchorY": 92
+        }
+      },
+      "cast": {
+        "startIndex": 39,
+        "frameCount": 9,
+        "anchorX": 104,
+        "anchorY": 92,
+        "firstFrameBox": {
+          "minX": 78,
+          "minY": 40,
+          "maxX": 125,
+          "maxY": 91,
+          "contentWidth": 48,
+          "contentHeight": 52,
+          "anchorX": 106,
+          "anchorY": 92
+        }
+      },
+      "spell": {
+        "startIndex": 48,
+        "frameCount": 16,
+        "anchorX": 66,
+        "anchorY": 92,
+        "firstFrameBox": {
+          "minX": 52,
+          "minY": 35,
+          "maxX": 83,
+          "maxY": 53,
+          "contentWidth": 32,
+          "contentHeight": 19,
+          "anchorX": 68,
+          "anchorY": 54
+        }
+      }
+    }
+  },
+  "dungeon": {
+    "floor": {
+      "sheet": "assets/dungeon/floor.png",
+      "width": 112,
+      "height": 112
+    },
+    "walls": {
+      "sheet": "assets/dungeon/walls.png",
+      "width": 384,
+      "height": 128
+    },
+    "tileset": {
+      "sheet": "assets/dungeon/tileset.png",
+      "width": 512,
+      "height": 512
+    }
+  },
+  "vfx": {
+    "explosionSmall": {
+      "sheet": "assets/vfx/explosion-small.png",
+      "sheetWidth": 1000,
+      "sheetHeight": 700,
+      "cols": 8,
+      "rows": 8,
+      "frameWidth": 125,
+      "frameHeight": 87,
+      "frameCount": 64
+    }
+  }
+}
