@@ -315,6 +315,56 @@
       "frameWidth": 125,
       "frameHeight": 87,
       "frameCount": 64
+    },
+    "darkBurst": {
+      "sheet": "assets/vfx/dark-burst.png",
+      "sheetWidth": 400,
+      "sheetHeight": 64,
+      "cols": 10,
+      "rows": 2,
+      "frameWidth": 40,
+      "frameHeight": 32,
+      "frameCount": 20
+    },
+    "darkPillar": {
+      "sheet": "assets/vfx/dark-pillar.png",
+      "sheetWidth": 768,
+      "sheetHeight": 64,
+      "cols": 16,
+      "rows": 1,
+      "frameWidth": 48,
+      "frameHeight": 64,
+      "frameCount": 16
+    },
+    "impactGold": {
+      "sheet": "assets/vfx/impact-gold.png",
+      "sheetWidth": 640,
+      "sheetHeight": 512,
+      "cols": 20,
+      "rows": 16,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frameCount": 320
+    },
+    "impactPurple": {
+      "sheet": "assets/vfx/impact-purple.png",
+      "sheetWidth": 640,
+      "sheetHeight": 512,
+      "cols": 20,
+      "rows": 16,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frameCount": 320
     }
+  },
+  "sfx": {
+    "parry_bell": "assets/sfx/parry_bell.ogg",
+    "impact_light": "assets/sfx/impact_light.ogg",
+    "impact_heavy": "assets/sfx/impact_heavy.ogg",
+    "impact_stone": "assets/sfx/impact_stone.ogg",
+    "step_stone": "assets/sfx/step_stone.ogg",
+    "slash_steel": "assets/sfx/slash_steel.ogg",
+    "blade_draw": "assets/sfx/blade_draw.ogg",
+    "roll_cloth": "assets/sfx/roll_cloth.ogg"
   }
 }

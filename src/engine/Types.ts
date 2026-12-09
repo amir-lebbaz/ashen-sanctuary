@@ -22,6 +22,17 @@ export interface GridAnimMeta {
   anchorY: number;
 }
 
+export interface GridVfxMeta {
+  sheet: string;
+  sheetWidth: number;
+  sheetHeight: number;
+  cols: number;
+  rows: number;
+  frameWidth: number;
+  frameHeight: number;
+  frameCount: number;
+}
+
 export interface AssetManifest {
   knight: {
     defaultFacing: 'right' | 'left';
@@ -44,17 +55,13 @@ export interface AssetManifest {
     tileset: { sheet: string; width: number; height: number };
   };
   vfx: {
-    explosionSmall: {
-      sheet: string;
-      sheetWidth: number;
-      sheetHeight: number;
-      cols: number;
-      rows: number;
-      frameWidth: number;
-      frameHeight: number;
-      frameCount: number;
-    };
+    explosionSmall: GridVfxMeta;
+    darkBurst: GridVfxMeta;
+    darkPillar: GridVfxMeta;
+    impactGold: GridVfxMeta;
+    impactPurple: GridVfxMeta;
   };
+  sfx: Record<string, string>;
 }
 
 export interface LoadedAssets {
@@ -66,6 +73,10 @@ export interface LoadedAssets {
   dungeonFloor: HTMLImageElement;
   dungeonTileset: HTMLImageElement;
   vfxExplosion: HTMLImageElement;
+  vfxDarkBurst: HTMLImageElement;
+  vfxDarkPillar: HTMLImageElement;
+  vfxImpactGold: HTMLImageElement;
+  vfxImpactPurple: HTMLImageElement;
 }
 
 export interface AttackSector {

@@ -45,7 +45,18 @@ export function stepBossCleave(
       const dmg = Math.round(cfg.damage * (boss.phase === 2 ? 1.15 : 1));
       boss.activateSector(cfg.reach, cfg.cosHalfAngle, dmg, cfg.parryable);
       sound.playSlash(2);
+      pools.spawnSlashArc(
+        boss.x + boss.aimX * 26,
+        boss.y - 26,
+        Math.atan2(boss.aimY, boss.aimX),
+        2.3,
+        cfg.reach * 0.85,
+        isCleave3 ? '#ff3b2e' : '#c94a4a',
+        boss.facing
+      );
       if (isCleave3) {
+        boss.cleave3Slammed = true;
+        sound.playStoneSlam();
         pools.spawnHazard('crack', boss.x + boss.aimX * 48, boss.y + boss.aimY * 32, 0, 0, 26, 3.0, 0);
       }
       if (boss.phase === 2) {
@@ -144,6 +155,7 @@ export function stepBossBlink(boss: AshenBringer, px: number, py: number, pools:
   if (!boss.blinkTeleported) {
     if (!boss.sigilSpawned) {
       boss.sigilSpawned = true;
+      boss.blinkVanished = true;
       const tx = px + (px > boss.x ? 48 : -48);
       pools.spawnHazard('tether', boss.x, boss.y, tx, py, 20, cfg.tetherTime, 0);
     }
@@ -151,6 +163,7 @@ export function stepBossBlink(boss: AshenBringer, px: number, py: number, pools:
     boss.vy = 0;
     if (boss.stateTimer >= cfg.tetherTime) {
       boss.blinkTeleported = true;
+      boss.blinkAppeared = true;
       boss.x = px + (px > boss.x ? 48 : -48);
       boss.y = py;
       faceTarget(boss, px, py);

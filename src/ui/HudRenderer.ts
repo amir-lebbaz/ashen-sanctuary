@@ -2,8 +2,12 @@ import { BOSS_STATS, KNIGHT_STATS } from '../combat/FrameData';
 import type { AshenBringer } from '../entities/AshenBringer';
 import type { Knight } from '../entities/Knight';
 
+const SVG_VOL_ON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
+const SVG_VOL_OFF = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
 export class HudRenderer {
   readonly root: HTMLDivElement;
+  private readonly muteBtn: HTMLButtonElement;
   private readonly hpFill: HTMLDivElement;
   private readonly hpDrain: HTMLDivElement;
   private readonly stamFill: HTMLDivElement;
@@ -22,9 +26,24 @@ export class HudRenderer {
   private lastBossDrainPct = -1;
   private lastPosturePct = -1;
 
-  constructor(uiLayer: HTMLElement) {
+  constructor(uiLayer: HTMLElement, onToggleMute?: () => boolean) {
     this.root = document.createElement('div');
     this.root.style.cssText = 'position:absolute;inset:0;pointer-events:none;display:none;';
+
+    this.muteBtn = document.createElement('button');
+    this.muteBtn.type = 'button';
+    this.muteBtn.setAttribute('aria-label', 'Toggle Audio');
+    this.muteBtn.style.cssText =
+      'position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:36px;height:36px;border-radius:50%;background:rgba(12,10,16,0.72);border:1px solid rgba(234,170,0,0.45);color:#e6dfd3;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;touch-action:manipulation;';
+    this.muteBtn.innerHTML = SVG_VOL_ON;
+    this.muteBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!onToggleMute) return;
+      const muted = onToggleMute();
+      this.muteBtn.innerHTML = muted ? SVG_VOL_OFF : SVG_VOL_ON;
+      this.muteBtn.style.opacity = muted ? '0.6' : '1';
+    });
 
     // Top-left Player HUD
     const playerBox = document.createElement('div');
@@ -106,7 +125,7 @@ export class HudRenderer {
     postureTrack.appendChild(this.bossPostureFill);
 
     this.bossContainer.append(bossName, bossHpTrack, postureTrack);
-    this.root.append(playerBox, this.bossContainer);
+    this.root.append(playerBox, this.muteBtn, this.bossContainer);
     uiLayer.appendChild(this.root);
   }
 

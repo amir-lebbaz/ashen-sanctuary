@@ -5,6 +5,7 @@ import type { AttackSector, DuelStats } from '../engine/Types';
 import type { AshenBringer } from '../entities/AshenBringer';
 import type { Knight } from '../entities/Knight';
 
+import type { BattleScars } from '../render/BattleScars';
 import type { SpellVFX } from '../render/SpellVFX';
 
 export interface CombatEvents {
@@ -29,16 +30,41 @@ export class CombatSystem {
     boss: AshenBringer,
     pools: WorldPools,
     spellVfx: SpellVFX,
+    scars: BattleScars,
     sound: SoundEngine,
     stats: DuelStats,
     events: CombatEvents
   ): void {
     if (boss.phase2JustTriggered) {
       boss.phase2JustTriggered = false;
-      spellVfx.spawnExplosion(boss.x, boss.y, 1.85, 0.7);
-      spellVfx.triggerScreenFlash('#ff4d2e', 0.28);
-      events.shakeMag = 10;
-      events.punch = 0.035;
+      spellVfx.spawnBurst('explosion', boss.x, boss.y, 1.9, 0.7);
+      spellVfx.spawnDebris(boss.x, boss.y, 18);
+      spellVfx.triggerScreenFlash('#ff3b2e', 0.34);
+      scars.stampScorch(boss.x, boss.y, 68, true);
+      scars.stampFissure(boss.x, boss.y, 1, 0.3, 62);
+      scars.stampFissure(boss.x, boss.y, -1, -0.4, 54);
+      events.shakeMag = 11;
+      events.punch = 0.05;
+    }
+
+    if (boss.cleave3Slammed) {
+      boss.cleave3Slammed = false;
+      const sx = boss.x + boss.aimX * 48;
+      const sy = boss.y + boss.aimY * 32;
+      scars.stampFissure(sx, sy, boss.aimX, boss.aimY, 44);
+      scars.stampScorch(sx, sy, 28, boss.phase === 2);
+      spellVfx.spawnDebris(sx, sy, 12);
+      events.shakeMag = Math.max(events.shakeMag, 6.5);
+    }
+
+    if (boss.blinkVanished) {
+      boss.blinkVanished = false;
+      spellVfx.spawnBurst('darkBurst', boss.x, boss.y - 12, 1.8, 0.4);
+    }
+    if (boss.blinkAppeared) {
+      boss.blinkAppeared = false;
+      spellVfx.spawnBurst('darkBurst', boss.x, boss.y - 12, 2.0, 0.42);
+      pools.spawnRing(boss.x, boss.y, 65, 0.35, '#a855f7', 2.5);
     }
 
     // 1. Knight attack vs Boss
@@ -54,16 +80,23 @@ export class CombatSystem {
       );
       if (landed) {
         if (isRiposte) stats.ripostes += 1;
-        events.hitStop = isRiposte ? KNIGHT_FRAMES.riposte.hitStop : KNIGHT_FRAMES.slash1.hitStop;
-        events.shakeMag = isRiposte ? 9 : 4.8;
+        events.hitStop = isRiposte ? 0.09 : KNIGHT_FRAMES.slash1.hitStop;
+        events.shakeMag = isRiposte ? 11 : 4.8;
         events.shakeX = knight.attack.dirX;
         events.shakeY = knight.attack.dirY;
-        events.punch = isRiposte ? 0.04 : 0.02;
+        events.punch = isRiposte ? 0.08 : 0.02;
         events.vibrate = isRiposte ? [18, 30, 28] : 12;
-        if (isRiposte) spellVfx.triggerScreenFlash('#ffd166', 0.22);
+        if (isRiposte) {
+          sound.playStoneSlam();
+          spellVfx.triggerScreenFlash('#ffd166', 0.28);
+          spellVfx.spawnBurst('goldImpact', boss.x, boss.y - 22, 2.8, 0.45);
+          spellVfx.spawnDebris(boss.x, boss.y, 10);
+        } else {
+          spellVfx.spawnBurst('goldImpact', boss.x - knight.attack.dirX * 14, boss.y - 24, 1.6, 0.32);
+        }
         const hx = boss.x - knight.attack.dirX * 14;
         const hy = boss.y - 24;
-        this.spawnImpactSparks(pools, hx, hy, isRiposte ? '#eaaa00' : '#ff942e', isRiposte ? 18 : 11);
+        this.spawnImpactSparks(pools, hx, hy, isRiposte ? '#eaaa00' : '#ff942e', isRiposte ? 20 : 11);
         pools.spawnSlashArc(
           knight.x + knight.attack.dirX * 18,
           knight.y - 18,
@@ -91,9 +124,10 @@ export class CombatSystem {
           events.shakeMag = 10;
           events.shakeX = -boss.attack.dirX;
           events.shakeY = -boss.attack.dirY;
-          events.punch = 0.04;
+          events.punch = 0.045;
           events.vibrate = [18, 30, 28];
-          spellVfx.triggerScreenFlash('#ffd166', 0.26);
+          spellVfx.triggerScreenFlash('#ffd166', 0.28);
+          spellVfx.spawnBurst('goldImpact', knight.x + knight.facing * 14, knight.y - 18, 2.2, 0.4);
           pools.spawnRing(knight.x + knight.facing * 14, knight.y - 16, 85, 0.42, '#eaaa00', 3);
           this.spawnImpactSparks(pools, knight.x + knight.facing * 14, knight.y - 18, '#ffd166', 18);
           return;
@@ -107,6 +141,7 @@ export class CombatSystem {
           events.shakeX = boss.attack.dirX;
           events.shakeY = boss.attack.dirY;
           events.vibrate = 25;
+          spellVfx.spawnBurst('purpleImpact', knight.x, knight.y - 18, 1.7, 0.35);
           this.spawnImpactSparks(pools, knight.x, knight.y - 18, '#d64545', 10);
         }
       }
@@ -120,8 +155,9 @@ export class CombatSystem {
 
       if (h.kind === 'sigil' && !h.detonated && h.timer >= h.duration) {
         h.detonated = true;
-        spellVfx.spawnExplosion(h.x, h.y, 1.25, 0.52);
-        spellVfx.triggerScreenFlash('#c77dff', 0.14);
+        spellVfx.spawnBurst('pillar', h.x, h.y + 8, 1.8, 0.55);
+        spellVfx.triggerScreenFlash('#a855f7', 0.16);
+        scars.stampScorch(h.x, h.y, h.radius * 0.72, true);
         this.spawnImpactSparks(pools, h.x, h.y - 10, '#c77dff', 12);
         const dist = Math.hypot(knight.x - h.x, (knight.y - h.y) * 1.25);
         if (dist <= h.radius) {
@@ -135,7 +171,7 @@ export class CombatSystem {
         }
       } else if (h.kind === 'ashline' && !h.detonated && h.timer >= h.duration) {
         h.detonated = true;
-        spellVfx.spawnExplosion((h.x + h.x2) * 0.5, (h.y + h.y2) * 0.5, 0.95, 0.45);
+        spellVfx.spawnBurst('darkBurst', (h.x + h.x2) * 0.5, (h.y + h.y2) * 0.5, 1.7, 0.45);
         this.spawnImpactSparks(pools, (h.x + h.x2) * 0.5, (h.y + h.y2) * 0.5, '#ff942e', 10);
         if (this.pointToSegmentDist(knight.x, knight.y, h.x, h.y, h.x2, h.y2) <= h.radius + KNIGHT_STATS.hurtboxRadius) {
           if (knight.takeDamage(h.damage, 0, 1, sound)) events.vibrate = 25;

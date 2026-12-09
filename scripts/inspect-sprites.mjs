@@ -234,7 +234,7 @@ for (const [srcRel, destRel] of dungeonFiles) {
   };
 }
 
-// Copy compact VFX explosion sheet
+// Copy compact VFX explosion sheet + newly downloaded dark-spell & impact sheets
 const vfxSrc = 'vfx/wills_pixel_explosions_sample/vertical_explosion_small/spritesheet/spritesheet.png';
 const vfxPng = readPng(path.join(RAW, vfxSrc));
 copyAsset(vfxSrc, 'vfx/explosion-small.png');
@@ -248,6 +248,49 @@ manifest.vfx.explosionSmall = {
   frameHeight: Math.floor(vfxPng.height / 8),
   frameCount: 64
 };
+
+function addGridVfx(key, srcRel, destRel, fw, fh) {
+  const full = path.join(RAW, srcRel);
+  const png = readPng(full);
+  const cols = Math.floor(png.width / fw);
+  const rows = Math.floor(png.height / fh);
+  copyAsset(srcRel, destRel);
+  manifest.vfx[key] = {
+    sheet: `assets/${destRel}`,
+    sheetWidth: png.width,
+    sheetHeight: png.height,
+    cols,
+    rows,
+    frameWidth: fw,
+    frameHeight: fh,
+    frameCount: cols * rows
+  };
+}
+
+addGridVfx('darkBurst', 'vfx_dark/Dark VFX 1/Dark VFX 1 (40x32).png', 'vfx/dark-burst.png', 40, 32);
+addGridVfx('darkPillar', 'vfx_dark/Dark VFX 2/Dark VFX 2 (48x64).png', 'vfx/dark-pillar.png', 48, 64);
+addGridVfx('impactGold', 'vfx_impact/Yellow Effect Bullet Impact Explosion 32x32.png', 'vfx/impact-gold.png', 32, 32);
+addGridVfx('impactPurple', 'vfx_impact/Purple Effect Bullet Impact Explosion 32x32.png', 'vfx/impact-purple.png', 32, 32);
+
+// Copy 8 tiny CC0 Kenney SFX files
+const sfxMap = [
+  ['sfx_impact/Audio/impactBell_heavy_000.ogg', 'sfx/parry_bell.ogg'],
+  ['sfx_impact/Audio/impactGeneric_light_000.ogg', 'sfx/impact_light.ogg'],
+  ['sfx_impact/Audio/impactPlate_heavy_000.ogg', 'sfx/impact_heavy.ogg'],
+  ['sfx_impact/Audio/impactMining_000.ogg', 'sfx/impact_stone.ogg'],
+  ['sfx_impact/Audio/footstep_concrete_000.ogg', 'sfx/step_stone.ogg'],
+  ['sfx_rpg/Audio/knifeSlice.ogg', 'sfx/slash_steel.ogg'],
+  ['sfx_rpg/Audio/drawKnife1.ogg', 'sfx/blade_draw.ogg'],
+  ['sfx_rpg/Audio/cloth1.ogg', 'sfx/roll_cloth.ogg']
+];
+manifest.sfx = {};
+for (const [srcRel, destRel] of sfxMap) {
+  const full = path.join(RAW, srcRel);
+  if (fs.existsSync(full)) {
+    copyAsset(srcRel, destRel);
+    manifest.sfx[path.basename(destRel, '.ogg')] = `assets/${destRel}`;
+  }
+}
 
 fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2));
 

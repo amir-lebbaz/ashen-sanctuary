@@ -97,4 +97,35 @@ export class SpriteRenderer {
     );
     ctx.restore();
   }
+
+  drawBossGhost(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    facing: 1 | -1,
+    animName: string,
+    animTime: number,
+    alpha: number
+  ): void {
+    const bossMeta = this.assets.manifest.boss;
+    const animMeta = bossMeta.animations[animName] ?? bossMeta.animations.attack;
+    const rawFrame = Math.floor(animTime * 14);
+    const frameOffset = Math.min(animMeta.frameCount - 1, rawFrame);
+    const idx = animMeta.startIndex + frameOffset;
+    const col = idx % bossMeta.cols;
+    const row = Math.floor(idx / bossMeta.cols);
+    const flip = (bossMeta.defaultFacing === 'right' ? 1 : -1) * facing;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = alpha * 0.45;
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(flip * BOSS_STATS.scale, BOSS_STATS.scale);
+    ctx.drawImage(
+      this.assets.bossSheet,
+      col * bossMeta.frameWidth, row * bossMeta.frameHeight, bossMeta.frameWidth, bossMeta.frameHeight,
+      -animMeta.anchorX, -animMeta.anchorY, bossMeta.frameWidth, bossMeta.frameHeight
+    );
+    ctx.restore();
+  }
 }

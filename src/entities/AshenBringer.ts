@@ -40,6 +40,9 @@ export class AshenBringer {
   glintActive = false;
   dangerProgress = 0;
   phase2JustTriggered = false;
+  cleave3Slammed = false;
+  blinkVanished = false;
+  blinkAppeared = false;
 
   aiCooldown = 0.7;
   glintPlayed = false;
@@ -121,6 +124,21 @@ export class AshenBringer {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
     clampToArena(this);
+
+    if (this.phase === 2 && Math.random() < dt * 28) {
+      pools.spawnParticle(
+        this.x + (Math.random() - 0.5) * 24,
+        this.y + (Math.random() - 0.5) * 10,
+        12 + Math.random() * 24,
+        -this.vx * 0.25 + (Math.random() - 0.5) * 20,
+        -8,
+        22 + Math.random() * 24,
+        0.48,
+        Math.random() < 0.5 ? 3.2 : 2.2,
+        Math.random() < 0.65 ? '#ff3b2e' : '#2a1829',
+        true
+      );
+    }
   }
 
   receiveHit(damage: number, poiseDmg: number, hitId: number, isRiposte: boolean, pools: WorldPools, sound: SoundEngine): boolean {

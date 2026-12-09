@@ -34,21 +34,21 @@ export class VFXRenderer {
       }
     }
 
-    // Spawn drifting embers from braziers (gold P1 -> crimson-orange P2)
-    if (Math.random() < dt * (phase === 2 ? 26 : 13)) {
+    // Spawn drifting embers from braziers (gold P1 -> crimson-violet ember-storm P2)
+    if (Math.random() < dt * (phase === 2 ? 36 : 13)) {
       const b = BRAZIERS[Math.floor(Math.random() * BRAZIERS.length)];
       const col = phase === 2
-        ? (Math.random() < 0.6 ? '#ff4d2e' : '#ff942e')
+        ? (Math.random() < 0.65 ? '#ff3b2e' : '#a855f7')
         : (Math.random() < 0.5 ? '#eaaa00' : '#ff942e');
       pools.spawnParticle(
         b.x + (Math.random() - 0.5) * 14,
         b.y - 36,
         10,
-        (Math.random() - 0.5) * 18,
+        (phase === 2 ? -35 : 0) + (Math.random() - 0.5) * 22,
         -12 - Math.random() * 14,
-        24 + Math.random() * 20,
+        24 + Math.random() * 24,
         1.2 + Math.random() * 0.8,
-        2.0,
+        phase === 2 ? 2.4 : 2.0,
         col,
         true
       );
@@ -82,7 +82,7 @@ export class VFXRenderer {
     }
   }
 
-  drawGroundLayer(ctx: CanvasRenderingContext2D, pools: WorldPools, time: number, phase: 1 | 2): void {
+  drawGroundLayer(ctx: CanvasRenderingContext2D, pools: WorldPools, time: number, phase: 1 | 2, litBraziers = 4): void {
     // Cracks, sigils, ashlines, tethers
     for (let i = 0; i < pools.hazards.length; i++) {
       const h = pools.hazards[i];
@@ -159,11 +159,11 @@ export class VFXRenderer {
     const sprite = phase === 2 ? this.crimsonLightSprite : this.lightSprite;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < BRAZIERS.length; i++) {
+    for (let i = 0; i < Math.min(litBraziers, BRAZIERS.length); i++) {
       const b = BRAZIERS[i];
       const flick = 0.88 + Math.sin(time * 9 + i * 2.1) * 0.12;
-      const size = (phase === 2 ? 185 : 160) * flick;
-      ctx.globalAlpha = phase === 2 ? 0.44 : 0.36;
+      const size = (phase === 2 ? 195 : 160) * flick;
+      ctx.globalAlpha = phase === 2 ? 0.48 : 0.36;
       ctx.drawImage(sprite, b.x - size * 0.5, b.y - size * 0.38, size, size * 0.72);
     }
     ctx.restore();
@@ -280,9 +280,9 @@ export class VFXRenderer {
     const ctx = c.getContext('2d')!;
     const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
     if (crimson) {
-      g.addColorStop(0, 'rgba(255, 77, 46, 0.95)');
-      g.addColorStop(0.45, 'rgba(220, 48, 24, 0.38)');
-      g.addColorStop(1, 'rgba(220, 48, 24, 0)');
+      g.addColorStop(0, 'rgba(255, 59, 46, 0.95)');
+      g.addColorStop(0.5, 'rgba(168, 85, 247, 0.36)');
+      g.addColorStop(1, 'rgba(168, 85, 247, 0)');
     } else {
       g.addColorStop(0, 'rgba(255, 175, 64, 0.95)');
       g.addColorStop(0.45, 'rgba(234, 170, 0, 0.35)');

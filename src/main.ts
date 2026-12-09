@@ -37,11 +37,24 @@ async function loadAllAssets(): Promise<LoadedAssets> {
     knightFlashSheets[name] = createWhiteFlashSheet(img);
   });
 
-  const [bossSheet, dungeonFloor, dungeonTileset, vfxExplosion] = await Promise.all([
+  const [
+    bossSheet,
+    dungeonFloor,
+    dungeonTileset,
+    vfxExplosion,
+    vfxDarkBurst,
+    vfxDarkPillar,
+    vfxImpactGold,
+    vfxImpactPurple
+  ] = await Promise.all([
     loadImage(`./${manifest.boss.sheet}`),
     loadImage(`./${manifest.dungeon.floor.sheet}`),
     loadImage(`./${manifest.dungeon.tileset.sheet}`),
     loadImage(`./${manifest.vfx.explosionSmall.sheet}`),
+    loadImage(`./${manifest.vfx.darkBurst.sheet}`),
+    loadImage(`./${manifest.vfx.darkPillar.sheet}`),
+    loadImage(`./${manifest.vfx.impactGold.sheet}`),
+    loadImage(`./${manifest.vfx.impactPurple.sheet}`),
     ...knightPromises
   ]);
 
@@ -53,7 +66,11 @@ async function loadAllAssets(): Promise<LoadedAssets> {
     bossFlashSheet: createWhiteFlashSheet(bossSheet),
     dungeonFloor,
     dungeonTileset,
-    vfxExplosion
+    vfxExplosion,
+    vfxDarkBurst,
+    vfxDarkPillar,
+    vfxImpactGold,
+    vfxImpactPurple
   };
 }
 

@@ -1,6 +1,6 @@
 # Credits & Asset Attributions
 
-All third-party sprite packs are used in accordance with their respective licenses. Raw packs are stored outside `public/` and only trimmed runtime sheets are bundled.
+All third-party sprite and audio packs are used in accordance with their respective licenses. Raw packs are stored outside `public/` and only trimmed runtime sheets/audio are bundled.
 
 1. **Fantasy Knight (Player — Dark Muted Variant)**
    - Creator: `aamatniekss`
@@ -21,3 +21,18 @@ All third-party sprite packs are used in accordance with their respective licens
    - Creator: Will Tice (`unTied Games` / `@untiedgames`)
    - Source: https://untiedgames.itch.io/five-free-pixel-explosions
    - License: Will's Public License (free for use in games/applications with attribution to Will Tice).
+
+5. **Dark Spell Effect (Dark VFX 1 & 2)**
+   - Creator: `pimen`
+   - Source: https://pimen.itch.io/dark-spell-effect
+   - License: Free for personal and commercial use.
+
+6. **Bullet Impact & Explosion 32x32 VFX**
+   - Creator: `BDragon1727`
+   - Source: https://bdragon1727.itch.io/free-effect-bullet-impact-explosion-32x32
+   - License: Free for personal and commercial use.
+
+7. **Impact Sounds & RPG Audio (SFX)**
+   - Creator: `Kenney` (`kenney.nl`)
+   - Source: https://kenney.nl/assets/impact-sounds & https://kenney.nl/assets/rpg-audio
+   - License: CC0 1.0 Universal (Public Domain).
